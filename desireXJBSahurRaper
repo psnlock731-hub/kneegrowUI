@@ -720,6 +720,8 @@ local Library do
     })    
 
     Library.Unload = function(self)
+        self.Unloaded = true
+
         for Index, Value in self.Connections do 
             Value.Connection:Disconnect()
         end
@@ -3431,9 +3433,15 @@ local Library do
         end
 
         Library.Watermark = function(self, Data)
-            if not Library.WatermarkFrame then
-                Library.WatermarkFrame = Instances:Create("Frame", {
-                    Parent = Library.Holder.Instance,
+            -- Library gets set to nil by :Unload(), so don't rely on the upvalue
+            local Lib = Library or self
+            if type(Lib) ~= "table" or Lib.Unloaded or not Lib.Holder then
+                return
+            end
+            Data = Data or { }
+            if not Lib.WatermarkFrame then
+                Lib.WatermarkFrame = Instances:Create("Frame", {
+                    Parent = Lib.Holder.Instance,
                     Name = "Watermark",
                     AnchorPoint = Vector2New(0, 0),
                     Position = UDim2New(0, 15, 0, 15),
@@ -3444,21 +3452,21 @@ local Library do
                     ZIndex = 10,
                     Visible = false
                 })
-                Library.WatermarkFrame:MakeDraggable()
+                Lib.WatermarkFrame:MakeDraggable()
 
                 Instances:Create("UICorner", {
-                    Parent = Library.WatermarkFrame.Instance,
+                    Parent = Lib.WatermarkFrame.Instance,
                     CornerRadius = UDimNew(0, 4)
                 })
                 
                 Instances:Create("UIStroke", {
-                    Parent = Library.WatermarkFrame.Instance,
+                    Parent = Lib.WatermarkFrame.Instance,
                     Color = FromRGB(0, 0, 0),
                     Thickness = 1,
                     Transparency = 0
                 })
                 local AccentLine = Instances:Create("Frame", {
-                    Parent = Library.WatermarkFrame.Instance,
+                    Parent = Lib.WatermarkFrame.Instance,
                     Name = "Accent",
                     Size = UDim2New(1, 0, 0, 2),
                     Position = UDim2New(0, 0, 0, 0), 
@@ -3475,22 +3483,22 @@ local Library do
                 local Gradient = Instances:Create("UIGradient", {
                     Parent = AccentLine.Instance,
                     Color = RGBSequence{
-                        RGBSequenceKeypoint(0, Library.Theme.Accent), 
-                        RGBSequenceKeypoint(1, Library.Theme.AccentGradient)
+                        RGBSequenceKeypoint(0, Lib.Theme.Accent), 
+                        RGBSequenceKeypoint(1, Lib.Theme.AccentGradient)
                     }
                 })
                 
                 Gradient:AddToTheme({
                     Color = function()
                         return RGBSequence{
-                            RGBSequenceKeypoint(0, Library.Theme.Accent), 
-                            RGBSequenceKeypoint(1, Library.Theme.AccentGradient)
+                            RGBSequenceKeypoint(0, Lib.Theme.Accent), 
+                            RGBSequenceKeypoint(1, Lib.Theme.AccentGradient)
                         }
                     end
                 })
 
                 local Content = Instances:Create("Frame", {
-                    Parent = Library.WatermarkFrame.Instance,
+                    Parent = Lib.WatermarkFrame.Instance,
                     Name = "Content",
                     Size = UDim2New(1, 0, 1, 0),
                     BackgroundTransparency = 1,
@@ -3512,12 +3520,12 @@ local Library do
                     PaddingTop = UDimNew(0, 4) 
                 })
 
-                if Library.ToClean then
-                    table.insert(Library.ToClean, Library.WatermarkFrame.Instance)
+                if Lib.ToClean then
+                    table.insert(Lib.ToClean, Lib.WatermarkFrame.Instance)
                 end
             end
 
-            local ContentFrame = Library.WatermarkFrame.Instance:FindFirstChild("Content")
+            local ContentFrame = Lib.WatermarkFrame.Instance:FindFirstChild("Content")
             for Index, Value in ipairs(Data) do
                 if Index > 1 then
                     local SepName = "Sep_" .. Index
@@ -3528,7 +3536,7 @@ local Library do
                             Name = SepName,
                             Text = "|",
                             TextColor3 = FromRGB(80, 80, 80),
-                            FontFace = Library.Font,
+                            FontFace = Lib.Font,
                             TextSize = 14,
                             BackgroundTransparency = 1,
                             AutomaticSize = Enum.AutomaticSize.XY,
@@ -3570,7 +3578,7 @@ local Library do
                             Parent = ContentFrame,
                             Name = ItemName,
                             TextColor3 = FromRGB(240, 240, 240),
-                            FontFace = Library.Font,
+                            FontFace = Lib.Font,
                             TextSize = 13,
                             BackgroundTransparency = 1,
                             AutomaticSize = Enum.AutomaticSize.XY,
@@ -7642,7 +7650,7 @@ local Library do
                 Flag = "WatermarkToggle",
                 Default = false,
                 Callback = function(Value)
-                    if Library.WatermarkFrame then
+                    if Library and Library.WatermarkFrame then
                         Library.WatermarkFrame.Instance.Visible = Value
                     end
                 end

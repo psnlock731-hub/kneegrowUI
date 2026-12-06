@@ -3450,7 +3450,7 @@ local Library do
                     BorderSizePixel = 0,
                     BackgroundColor3 = FromRGB(27, 25, 29),
                     ZIndex = 10,
-                    Visible = false
+                    Visible = true
                 })
                 Lib.WatermarkFrame:MakeDraggable()
 
@@ -7648,7 +7648,7 @@ local Library do
             UISection:Toggle({
                 Name = "Watermark",
                 Flag = "WatermarkToggle",
-                Default = false,
+                Default = true,
                 Callback = function(Value)
                     if Library and Library.WatermarkFrame then
                         Library.WatermarkFrame.Instance.Visible = Value
